@@ -4,8 +4,9 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "start:dev": "webpack --watch & nodemon dist/bundle.js",
-    "start:prod": "webpack --mode production && node dist/bundle.js",
+    "build": "webpack --config webpack.config.mjs --mode production",
+    "start:dev": "nodemon --exec ts-node src/index.ts",
+    "start:prod": "npm run build && node  ./dist/bundle.js",
     "lint": "eslint src --ext .ts",
     "lint:fix": "eslint src --ext .ts --fix",
     "format": "prettier --write \"src/**/*.{ts,js}\"",
@@ -29,9 +30,13 @@
     "nodemon": "^3.1.10",
     "prettier": "^3.6.2",
     "ts-loader": "^9.5.4",
+    "ts-node": "^10.9.2",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.46.2",
     "webpack": "^5.102.1",
     "webpack-cli": "^6.0.1"
+  },
+  "dependencies": {
+    "dotenv": "^17.2.3"
   }
 }
