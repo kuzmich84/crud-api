@@ -1,16 +1,19 @@
 import dotenv from 'dotenv';
 import { log } from 'node:console';
 import http from 'node:http';
-import { users } from './data/users.ts';
+import { createUser, getUsers } from './controllers/controllerUser.js';
+
 dotenv.config();
 
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 4000;
 
 const server = http.createServer((req, res) => {
-  if (req.url === '/users' && req.method === 'GET') {
-    res.writeHead(200, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify(users));
-    return;
+  if (req.url === '/api/users' && req.method === 'GET') {
+    return getUsers(req, res);
+  }
+
+  if (req.url === '/api/users' && req.method === 'POST') {
+    return createUser(req, res);
   }
 
   res.writeHead(404, { 'Content-Type': 'application/json' });

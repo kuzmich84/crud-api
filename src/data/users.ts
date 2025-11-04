@@ -1,4 +1,3 @@
-export const users = [
-  { id: 1, name: 'John Doe' },
-  { id: 2, name: 'Jane Smith' },
-];
+import type { IUser } from '../types/users.js';
+
+export const users: IUser[] = [];

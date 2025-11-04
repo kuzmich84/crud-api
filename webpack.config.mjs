@@ -23,6 +23,9 @@ export default {
   },
   resolve: {
     extensions: ['.ts', '.js', '.json'],
+    extensionAlias: {
+      '.js': ['.ts', '.js'], // ← важно!
+    },
   },
   module: {
     rules: [

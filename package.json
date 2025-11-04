@@ -2,10 +2,10 @@
   "name": "crud-api",
   "version": "1.0.0",
   "description": "",
-  "main": "index.ts",
+  "main": "index.js",
   "scripts": {
     "build": "webpack --config webpack.config.mjs --mode production",
-    "start:dev": "nodemon --exec ts-node src/index.ts",
+    "start:dev": "nodemon --exec node --loader ts-node/esm src/index.ts",
     "start:prod": "npm run build && node  ./dist/bundle.js",
     "lint": "eslint src --ext .ts",
     "lint:fix": "eslint src --ext .ts --fix",
