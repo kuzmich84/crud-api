@@ -21,4 +21,19 @@ export class User {
       resolve(user);
     });
   }
+
+  static updateById(
+    id: string,
+    updatedUser: IUser
+  ): Promise<IUser | undefined> {
+    return new Promise((resolve, reject) => {
+      const index = users.findIndex(user => user.id === id);
+      if (index === -1) {
+        reject(undefined);
+        return;
+      }
+      users[index] = { id, ...updatedUser };
+      resolve(users[index]);
+    });
+  }
 }

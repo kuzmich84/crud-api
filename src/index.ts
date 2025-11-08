@@ -5,6 +5,7 @@ import {
   createUser,
   getUserById,
   getUsers,
+  updateUser,
 } from './controllers/controllerUser.js';
 
 dotenv.config();
@@ -29,6 +30,17 @@ const server = http.createServer((req, res) => {
     }
     return getUserById(req, res, id);
   }
+
+  if (req.url && req.url.startsWith('/api/users/') && req.method === 'PUT') {
+    const id = req.url.split('/')[3];
+    if (!id) {
+      res.writeHead(400, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ message: 'Invalid UUID' }));
+      return;
+    }
+    return updateUser(req, res, id);
+  }
+
   res.writeHead(404, { 'Content-Type': 'application/json' });
   res.end(JSON.stringify({ message: 'Route Not Found' }));
 });

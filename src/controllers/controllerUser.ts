@@ -3,6 +3,7 @@ import type { IUser } from '../types/users.js';
 import type { IncomingMessage, ServerResponse } from 'http';
 import { v4 as uuidv4 } from 'uuid';
 import { User } from '../models/userModel.js';
+import { getBody } from '../utils/getBody.js';
 
 export async function getUsers(
   req: IncomingMessage,
@@ -19,26 +20,27 @@ export async function getUsers(
 
 export async function createUser(req: IncomingMessage, res: ServerResponse) {
   try {
-    let body = '';
-    req.on('data', chunk => {
-      body += chunk.toString();
-    });
+    const body = await getBody(req);
 
-    req.on('end', async () => {
-      const { username, age, hobbies } = JSON.parse(body);
+    if (typeof body !== 'string') {
+      res.writeHead(400, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ message: 'Invalid request body' }));
+      return;
+    }
 
-      const user: IUser = {
-        id: uuidv4(),
-        username,
-        age,
-        hobbies,
-      };
+    const { username, age, hobbies } = JSON.parse(body);
 
-      const newUser: IUser = await User.create(user);
+    const user: IUser = {
+      id: uuidv4(),
+      username,
+      age,
+      hobbies,
+    };
 
-      res.writeHead(201, { 'Content-Type': 'application/json' });
-      return res.end(JSON.stringify(newUser));
-    });
+    const newUser: IUser = await User.create(user);
+
+    res.writeHead(201, { 'Content-Type': 'application/json' });
+    return res.end(JSON.stringify(newUser));
   } catch (error) {
     log(error);
   }
@@ -68,6 +70,63 @@ export async function getUserById(
     }
     res.writeHead(200, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify(user));
+  } catch (error) {
+    log(error);
+  }
+}
+
+export async function updateUser(
+  req: IncomingMessage,
+  res: ServerResponse,
+  id: string
+): Promise<void> {
+  try {
+    if (
+      !id?.match(
+        /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
+      )
+    ) {
+      res.writeHead(400, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ message: 'Invalid UUID' }));
+      return;
+    }
+
+    const existingUser: IUser | undefined = await User.findById(id);
+
+    if (!existingUser) {
+      res.writeHead(404, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ message: 'User Not Found' }));
+    } else {
+      const body = await getBody(req);
+
+      if (typeof body !== 'string') {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ message: 'Invalid request body' }));
+        return;
+      }
+      const { username, age, hobbies } = JSON.parse(body);
+
+      const updatedData: IUser = {
+        id,
+        username: username ?? existingUser.username,
+        age: age ?? existingUser.age,
+        hobbies: hobbies ?? existingUser.hobbies,
+      };
+
+      const updatedUser: IUser | undefined = await User.updateById(
+        id,
+        updatedData
+      );
+
+      if (!updatedUser) {
+        res.writeHead(404, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ message: 'User Not Found' }));
+        return;
+      }
+
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify(updatedUser));
+    }
   } catch (error) {
     log(error);
   }
