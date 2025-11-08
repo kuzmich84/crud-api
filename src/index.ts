@@ -1,7 +1,11 @@
 import dotenv from 'dotenv';
 import { log } from 'node:console';
 import http from 'node:http';
-import { createUser, getUsers } from './controllers/controllerUser.js';
+import {
+  createUser,
+  getUserById,
+  getUsers,
+} from './controllers/controllerUser.js';
 
 dotenv.config();
 
@@ -16,6 +20,15 @@ const server = http.createServer((req, res) => {
     return createUser(req, res);
   }
 
+  if (req.url && req.url.startsWith('/api/users/') && req.method === 'GET') {
+    const id = req.url.split('/')[3];
+    if (!id) {
+      res.writeHead(400, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ message: 'Invalid UUID' }));
+      return;
+    }
+    return getUserById(req, res, id);
+  }
   res.writeHead(404, { 'Content-Type': 'application/json' });
   res.end(JSON.stringify({ message: 'Route Not Found' }));
 });

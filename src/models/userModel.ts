@@ -14,4 +14,11 @@ export class User {
       resolve(user);
     });
   }
+
+  static findById(id: string): Promise<IUser | undefined> {
+    return new Promise(resolve => {
+      const user = users.find(user => user.id === id);
+      resolve(user);
+    });
+  }
 }
