@@ -10,8 +10,8 @@
     "forceConsistentCasingInFileNames": true,
     "allowSyntheticDefaultImports": true,
     "resolveJsonModule": true,
-    "isolatedModules": false,
-    "types": ["node"],
+    "isolatedModules": true,
+    "types": ["node", "jest"],
 
     "sourceMap": true,
     "declaration": true,
