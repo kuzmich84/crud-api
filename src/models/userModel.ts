@@ -36,4 +36,16 @@ export class User {
       resolve(users[index]);
     });
   }
+
+  static deleteById(id: string): Promise<IUser | undefined> {
+    return new Promise((resolve, reject) => {
+      const index = users.findIndex(user => user.id === id);
+      if (index === -1) {
+        reject(undefined);
+        return;
+      }
+      const deletedUser = users.splice(index, 1)[0];
+      resolve(deletedUser);
+    });
+  }
 }
