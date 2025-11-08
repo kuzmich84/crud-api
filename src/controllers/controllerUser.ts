@@ -15,6 +15,8 @@ export async function getUsers(
     res.end(JSON.stringify(users));
   } catch (error) {
     log(error);
+    res.writeHead(500, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ message: 'Internal Server Error' }));
   }
 }
 
@@ -43,6 +45,8 @@ export async function createUser(req: IncomingMessage, res: ServerResponse) {
     return res.end(JSON.stringify(newUser));
   } catch (error) {
     log(error);
+    res.writeHead(500, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ message: 'Internal Server Error' }));
   }
 }
 
@@ -72,6 +76,8 @@ export async function getUserById(
     res.end(JSON.stringify(user));
   } catch (error) {
     log(error);
+    res.writeHead(500, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ message: 'Internal Server Error' }));
   }
 }
 
@@ -129,6 +135,8 @@ export async function updateUser(
     }
   } catch (error) {
     log(error);
+    res.writeHead(500, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ message: 'Internal Server Error' }));
   }
 }
 
@@ -162,5 +170,7 @@ export async function deleteUser(
     res.end(JSON.stringify(user));
   } catch (error) {
     log(error);
+    res.writeHead(500, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ message: 'Internal Server Error' }));
   }
 }
