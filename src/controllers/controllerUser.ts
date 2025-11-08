@@ -165,9 +165,6 @@ export async function deleteUser(
       res.writeHead(204, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ message: 'User Deleted' }));
     }
-
-    res.writeHead(204, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify(user));
   } catch (error) {
     log(error);
     res.writeHead(500, { 'Content-Type': 'application/json' });
