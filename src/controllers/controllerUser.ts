@@ -5,6 +5,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { User } from '../models/userModel.js';
 import { getBody } from '../utils/getBody.js';
 import { HttpCode } from '../enums/httpCodes.enum.js';
+import { validateCreateUserBody } from '../utils/validateCreateUserBody.js';
 
 export async function getUsers(
   req: IncomingMessage,
@@ -32,6 +33,26 @@ export async function createUser(req: IncomingMessage, res: ServerResponse) {
         'Content-Type': 'application/json',
       });
       res.end(JSON.stringify({ message: 'Invalid request body' }));
+      return;
+    }
+
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(body);
+    } catch {
+      res.writeHead(HttpCode.BAD_REQUEST, {
+        'Content-Type': 'application/json',
+      });
+      res.end(JSON.stringify({ message: 'Invalid JSON' }));
+      return;
+    }
+
+    const validationError = validateCreateUserBody(parsed);
+    if (validationError) {
+      res.writeHead(HttpCode.BAD_REQUEST, {
+        'Content-Type': 'application/json',
+      });
+      res.end(JSON.stringify({ message: validationError }));
       return;
     }
 
