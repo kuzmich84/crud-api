@@ -7,6 +7,7 @@ import {
   getUsers,
   updateUser,
 } from './controllers/controllerUser.js';
+import { HttpCode } from './enums/httpCodes.enum.js';
 
 const server = http.createServer((req, res) => {
   try {
@@ -21,7 +22,9 @@ const server = http.createServer((req, res) => {
     if (req.url && req.url.startsWith('/api/users/') && req.method === 'GET') {
       const id = req.url.split('/')[3];
       if (!id) {
-        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.writeHead(HttpCode.BAD_REQUEST, {
+          'Content-Type': 'application/json',
+        });
         res.end(JSON.stringify({ message: 'Invalid UUID' }));
         return;
       }
@@ -31,7 +34,9 @@ const server = http.createServer((req, res) => {
     if (req.url && req.url.startsWith('/api/users/') && req.method === 'PUT') {
       const id = req.url.split('/')[3];
       if (!id) {
-        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.writeHead(HttpCode.BAD_REQUEST, {
+          'Content-Type': 'application/json',
+        });
         res.end(JSON.stringify({ message: 'Invalid UUID' }));
         return;
       }
@@ -45,18 +50,22 @@ const server = http.createServer((req, res) => {
     ) {
       const id = req.url.split('/')[3];
       if (!id) {
-        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.writeHead(HttpCode.BAD_REQUEST, {
+          'Content-Type': 'application/json',
+        });
         res.end(JSON.stringify({ message: 'Invalid UUID' }));
         return;
       }
       return deleteUser(req, res, id);
     }
 
-    res.writeHead(404, { 'Content-Type': 'application/json' });
+    res.writeHead(HttpCode.NOT_FOUND, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ message: 'Route Not Found' }));
   } catch (error) {
     log(error);
-    res.writeHead(500, { 'Content-Type': 'application/json' });
+    res.writeHead(HttpCode.INTERNAL_SERVER_ERROR, {
+      'Content-Type': 'application/json',
+    });
     res.end(JSON.stringify({ message: 'Internal Server Error' }));
   }
 });

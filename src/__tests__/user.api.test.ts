@@ -1,5 +1,6 @@
 import request from 'supertest';
 import { server } from '../server.js';
+import { HttpCode } from '../enums/httpCodes.enum.js';
 
 let createdUserId = '';
 
@@ -14,7 +15,7 @@ describe('Scenario 1 create and delete users correct', () => {
     await request(server)
       .get('/api/users')
       .expect('Content-Type', /json/)
-      .expect(200, []);
+      .expect(HttpCode.OK, []);
   });
 
   const newUser = testUser;
@@ -24,7 +25,7 @@ describe('Scenario 1 create and delete users correct', () => {
       .post('/api/users')
       .send(newUser)
       .expect('Content-Type', /json/)
-      .expect(201);
+      .expect(HttpCode.CREATED);
 
     expect(response.body).toHaveProperty('id');
     expect(response.body.username).toBe(newUser.username);
@@ -38,7 +39,7 @@ describe('Scenario 1 create and delete users correct', () => {
     await request(server)
       .get(`/api/users/${createdUserId}`)
       .expect('Content-Type', /json/)
-      .expect(200, {
+      .expect(HttpCode.OK, {
         id: createdUserId,
         username: newUser.username,
         age: newUser.age,
@@ -47,14 +48,16 @@ describe('Scenario 1 create and delete users correct', () => {
   });
 
   it('should return 200 and delete user: DELETE /api/users/:id', async () => {
-    await request(server).delete(`/api/users/${createdUserId}`).expect(204);
+    await request(server)
+      .delete(`/api/users/${createdUserId}`)
+      .expect(HttpCode.NO_CONTENT);
   });
 
   it('should return 404 when getting deleted user: GET /api/users/:id', async () => {
     await request(server)
       .get(`/api/users/${createdUserId}`)
       .expect('Content-Type', /json/)
-      .expect(404, { message: 'User Not Found' });
+      .expect(HttpCode.NOT_FOUND, { message: 'User Not Found' });
   });
 });
 
@@ -73,7 +76,7 @@ describe('Scenario 2 update user', () => {
     const response = await request(server)
       .post('/api/users')
       .send(userToCreate)
-      .expect(201);
+      .expect(HttpCode.CREATED);
 
     userIdToUpdate = response.body.id;
   });
@@ -83,7 +86,7 @@ describe('Scenario 2 update user', () => {
       .put(`/api/users/${userIdToUpdate}`)
       .send(updatedUserData)
       .expect('Content-Type', /json/)
-      .expect(200, {
+      .expect(HttpCode.OK, {
         id: userIdToUpdate,
         username: updatedUserData.username,
         age: updatedUserData.age,
@@ -103,7 +106,7 @@ describe('Scenario 3 handle non-existent user operations', () => {
     await request(server)
       .get(`/api/users/${nonExistentUserId}`)
       .expect('Content-Type', /json/)
-      .expect(404, { message: 'User Not Found' });
+      .expect(HttpCode.NOT_FOUND, { message: 'User Not Found' });
   });
 
   it('should return 404 when updating a non-existent user', async () => {
@@ -117,20 +120,40 @@ describe('Scenario 3 handle non-existent user operations', () => {
       .put(`/api/users/${nonExistentUserId}`)
       .send(updatedData)
       .expect('Content-Type', /json/)
-      .expect(404, { message: 'User Not Found' });
+      .expect(HttpCode.NOT_FOUND, { message: 'User Not Found' });
   });
 
   it('should return 404 when deleting a non-existent user', async () => {
     await request(server)
       .delete(`/api/users/${nonExistentUserId}`)
       .expect('Content-Type', /json/)
-      .expect(404, { message: 'User Not Found' });
+      .expect(HttpCode.NOT_FOUND, { message: 'User Not Found' });
   });
 
   it('should return 404 for unknown route', async () => {
     await request(server)
       .get('/api/unknown')
       .expect('Content-Type', /json/)
-      .expect(404, { message: 'Route Not Found' });
+      .expect(HttpCode.NOT_FOUND, { message: 'Route Not Found' });
+  });
+
+  it('should return 400 for invalid UUID format', async () => {
+    const invalidId = 'invalid-uuid';
+
+    await request(server)
+      .get(`/api/users/${invalidId}`)
+      .expect('Content-Type', /json/)
+      .expect(HttpCode.BAD_REQUEST, { message: 'Invalid UUID' });
+
+    await request(server)
+      .put(`/api/users/${invalidId}`)
+      .send({ username: 'test', age: 20, hobbies: [] })
+      .expect('Content-Type', /json/)
+      .expect(HttpCode.BAD_REQUEST, { message: 'Invalid UUID' });
+
+    await request(server)
+      .delete(`/api/users/${invalidId}`)
+      .expect('Content-Type', /json/)
+      .expect(HttpCode.BAD_REQUEST, { message: 'Invalid UUID' });
   });
 });
